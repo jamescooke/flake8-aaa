@@ -185,10 +185,24 @@ class LineMarkers:
     def check_blank_lines(self) -> Generator[AAAError, None, None]:
         checked_blocks = (LineType.func_def, LineType.arrange, LineType.act, LineType._assert)
         for num, line_type in enumerate(self.types):
-            if (
-                line_type is LineType.blank_line and self.types[num - 1] in checked_blocks
-                and self.types[num - 1] == self.types[num + 1]
+            if line_type is not LineType.blank_line:
+                continue
+            # A comment between the blank line and the rest of the block
+            # does not end the block, so look past comments (and, when
+            # looking forwards, any further blank lines) for the block
+            # type on either side.
+            previous = num - 1
+            while previous >= 0 and self.types[previous] is LineType.comment:
+                previous -= 1
+            if previous < 0 or self.types[previous] not in checked_blocks:
+                continue
+            following = num + 1
+            while following < len(self.types) and self.types[following] in (
+                LineType.blank_line,
+                LineType.comment,
             ):
+                following += 1
+            if following < len(self.types) and self.types[previous] == self.types[following]:
                 yield self.build_error(
                     line_index=num,
                     text='AAA05 blank line in block',

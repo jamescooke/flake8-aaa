@@ -22,6 +22,13 @@ Additional markers for types of change copied from ``README``:
 Unreleased_
 -----------
 
+Fixed
+.....
+
+* 🎈 ``AAA05`` is now raised for a blank line in a block when the blank
+  line is followed by a comment. `#237
+  <https://github.com/jamescooke/flake8-aaa/issues/237>`_.
+
 See also `latest documentation
 <https://flake8-aaa.readthedocs.io/en/latest/#__unreleased_marker__>`_.
 
